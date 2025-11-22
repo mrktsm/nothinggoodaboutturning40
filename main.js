@@ -113,11 +113,11 @@ const openSpeed = 0.02;
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 
-// Click handler
-function onMouseClick(event) {
+// Handle interaction (click or tap)
+function handleInteraction(clientX, clientY) {
   // Calculate mouse position in normalized device coordinates
-  mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-  mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+  mouse.x = (clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(clientY / window.innerHeight) * 2 + 1;
 
   // Update the picking ray with the camera and mouse position
   raycaster.setFromCamera(mouse, camera);
@@ -137,7 +137,45 @@ function onMouseClick(event) {
   }
 }
 
+// Mouse Click Handler
+function onMouseClick(event) {
+  // Ignore if it was a drag (handled by OrbitControls usually, but good to be safe)
+  handleInteraction(event.clientX, event.clientY);
+}
+
 window.addEventListener("click", onMouseClick);
+
+// Touch Handling
+let touchStartX = 0;
+let touchStartY = 0;
+let touchStartTime = 0;
+
+window.addEventListener('touchstart', (event) => {
+  if (event.touches.length === 1) {
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+    touchStartTime = Date.now();
+  }
+}, { passive: false });
+
+window.addEventListener('touchend', (event) => {
+  // Check if it was a tap (short duration, minimal movement)
+  if (event.changedTouches.length === 1) {
+    const touchEndX = event.changedTouches[0].clientX;
+    const touchEndY = event.changedTouches[0].clientY;
+    const touchEndTime = Date.now();
+
+    const dx = touchEndX - touchStartX;
+    const dy = touchEndY - touchStartY;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    const duration = touchEndTime - touchStartTime;
+
+    // If tap was short (< 300ms) and moved less than 10px, treat as click
+    if (duration < 300 && distance < 10) {
+      handleInteraction(touchEndX, touchEndY);
+    }
+  }
+}, { passive: false });
 
 // Handle window resize
 function onWindowResize() {

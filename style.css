@@ -7,9 +7,18 @@
 body {
   width: 100vw;
   height: 100vh;
+  /* Fix for mobile browsers 100vh issue */
+  height: 100dvh; 
   overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background-attachment: fixed; /* Ensures background stays fixed */
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: #667eea; /* Fallback color */
 }
 
 #app {
